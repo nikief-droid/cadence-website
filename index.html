@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- VOR DEM LIVEGANG: die noindex-Zeile entfernen, Impressum und Datenschutz ausfüllen, FORM_ENDPOINT setzen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Cadence – Dein Tag, endlich im Griff</title>
+<meta name="description" content="Cadence plant mit dir, nicht für dich: Kalender und Aufgaben an einem Ort, dazu ein Bot, der deinen Tag kennt. Jetzt Frühzugang sichern.">
+<style>
+:root{
+  --bg:#faf8f4; --card:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#e6e1d8;
+  --accent:#d9622b; --accent-d:#b94d1c; --accent-soft:#fbe9df; --ok:#2f7d5b;
+  --r:16px; --shadow:0 1px 2px rgba(29,36,51,.06),0 8px 24px rgba(29,36,51,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--accent-d)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:64px 0;scroll-margin-top:60px}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em;letter-spacing:-.02em}
+h1{font-size:clamp(2.2rem,6vw,3.6rem)}
+h2{font-size:clamp(1.6rem,4vw,2.2rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.muted{color:var(--muted)}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-d);background:var(--accent-soft);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+
+/* Navigation */
+header{position:sticky;top:0;z-index:10;background:rgba(250,248,244,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;font-size:1.2rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo span{color:var(--accent)}
+.nav nav{display:flex;gap:22px;align-items:center}
+.nav nav a{color:var(--ink);text-decoration:none;font-size:.95rem}
+.nav nav a.btn{color:#fff}
+@media(max-width:640px){.nav nav a.hide-s{display:none}}
+
+/* Buttons und Formular */
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;min-height:48px}
+.btn:hover{background:var(--accent-d)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:3px solid #1d243355;outline-offset:2px}
+.btn[disabled]{opacity:.6;cursor:wait}
+form .row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=email],select,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-height:48px}
+.row input[type=email]{flex:1 1 240px;width:auto}
+label{display:block;font-size:.92rem;font-weight:600;margin:14px 0 6px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.88rem;color:var(--muted);margin-top:12px}
+.check input{margin-top:4px;width:20px;height:20px;flex:none}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.msg{margin-top:12px;font-size:.95rem;min-height:1.4em}
+.msg.ok{color:var(--ok);font-weight:600}
+.msg.err{color:#b3261e;font-weight:600}
+details.more{margin-top:12px}
+details.more summary{cursor:pointer;font-size:.92rem;color:var(--accent-d);font-weight:600;min-height:32px}
+
+/* Hero */
+.hero{padding:72px 0 48px}
+.hero p.lead{font-size:1.2rem;color:var(--muted);max-width:640px}
+.hero form{max-width:560px;margin-top:26px}
+.small{font-size:.85rem;color:var(--muted);margin-top:10px}
+
+/* Karten und Raster */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.card .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent-d);font-weight:800;margin-bottom:12px}
+.alt{background:#f3efe7}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0;background:#e7f3ed;color:var(--ok)}
+.tag.soon{background:#eee9df;color:var(--muted)}
+
+/* Klick-Tour */
+.tour{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start}
+.tabs{display:flex;flex-direction:column;gap:8px}
+.tab{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink);min-height:48px}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);min-height:340px}
+.stage p.cap{color:var(--muted);margin:0 0 16px}
+.slot{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-left:5px solid #7b8aa8;border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fbfbfd}
+.slot b{min-width:52px;font-variant-numeric:tabular-nums}
+.slot.task{border-left-color:var(--accent);background:var(--accent-soft)}
+.slot.new{outline:2px dashed var(--accent);outline-offset:2px}
+.mini{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;background:#fff}
+.chat{display:flex;flex-direction:column;gap:10px}
+.bub{max-width:85%;padding:11px 14px;border-radius:14px;font-size:.98rem}
+.bub.u{align-self:flex-end;background:#e9edf5}
+.bub.b{align-self:flex-start;background:var(--accent-soft)}
+.bar{height:12px;border-radius:99px;background:#ece7dd;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.range{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.fake-range{height:10px;border-radius:99px;background:linear-gradient(90deg,#ece7dd 62%,#ece7dd 62%);position:relative;margin:10px 0 6px}
+.fake-range:after{content:"";position:absolute;left:62%;top:50%;width:22px;height:22px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+@media(max-width:760px){.tour{grid-template-columns:1fr}.tabs{flex-direction:row;overflow-x:auto;padding-bottom:4px}.tab{white-space:nowrap}}
+[hidden]{display:none!important}
+
+/* FAQ */
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;min-height:32px}
+.faq details p{margin:10px 0 0;color:var(--muted)}
+
+/* Fuß */
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--muted)}
+.cta{background:var(--ink);color:#fff;border-radius:24px;padding:40px 28px}
+.cta h2{color:#fff}
+.cta .small{color:#c9cfdb}
+.cta input[type=email],.cta select,.cta textarea{border-color:#ffffff33}
+.cta label,.cta .check{color:#e8ebf2}
+.cta details.more summary{color:#ffd9c4}
+.cta .msg.ok{color:#8be0b5}
+.cta .msg.err{color:#ffb4ab}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top">Cadence<span>.</span></a>
+    <nav aria-label="Hauptnavigation">
+      <a class="hide-s" href="#funktionen">Funktionen</a>
+      <a class="hide-s" href="#tour">Klick-Tour</a>
+      <a class="hide-s" href="#faq">Fragen</a>
+      <a class="btn" href="#anmelden">Frühzugang</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Frühzugang auf Einladung</span>
+    <h1>Dein Tag,<br>endlich im Griff.</h1>
+    <p class="lead">Cadence plant mit dir, nicht für dich. Es legt Kalender und Aufgaben an einem Ort zusammen und hilft dir zu entscheiden, was heute wirklich dran ist.</p>
+
+    <form class="signup" id="signup-top" novalidate>
+      <div class="row">
+        <input type="email" name="email" placeholder="Deine E-Mail-Adresse" aria-label="Deine E-Mail-Adresse" autocomplete="email" required>
+        <button class="btn" type="submit">Frühzugang sichern</button>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required><span>Ich möchte per E-Mail zu Cadence informiert und eingeladen werden. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>. Abmeldung jederzeit möglich.</span></label>
+      <div class="hp" aria-hidden="true"><label>Nicht ausfüllen<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="msg" role="status" aria-live="polite"></p>
+      <p class="small">Kein Spam. Du bekommst eine Einladung, sobald Plätze frei werden.</p>
+    </form>
+  </div>
+</section>
+
+<!-- FÜR WEN -->
+<section class="alt">
+  <div class="wrap">
+    <h2>Für alle mit vollem Kalender</h2>
+    <p class="muted" style="max-width:720px">Du hast viele Aufgaben, mehrere Projekte und verlierst schnell den Überblick? Cadence ist für Studierende, Gründerinnen und Gründer und alle, die mehr aus ihren Tagen machen wollen. Es ist keine Sekretärin: Du behältst die Kontrolle, Cadence macht Vorschläge und räumt auf.</p>
+  </div>
+</section>
+
+<!-- FUNKTIONEN -->
+<section id="funktionen">
+  <div class="wrap">
+    <h2>Drei Dinge, die Cadence kann</h2>
+    <div class="grid g3" style="margin-top:22px">
+      <article class="card">
+        <div class="num">1</div>
+        <h3>Tagesplanung mit deinem echten Kalender</h3>
+        <p class="muted">Termine und Aufgaben an einem Ort. Du siehst, was heute passt, und legst Aufgaben in freie Zeiten.</p>
+      </article>
+      <article class="card">
+        <div class="num">2</div>
+        <h3>Ein Bot, der deinen Tag kennt</h3>
+        <p class="muted">Er antwortet kurz und hilft beim Umplanen, wenn etwas dazwischenkommt. Antwort zuerst, kein Drumherum.</p>
+      </article>
+      <article class="card">
+        <div class="num">3</div>
+        <h3>Abendreview und Ziele</h3>
+        <p class="muted">Ein kurzer Rückblick am Abend und Ziele für Woche und Monat, damit der Tag nicht im Klein-Klein verschwindet.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- EINRICHTEN + VERKNÜPFUNGEN -->
+<section class="alt">
+  <div class="wrap">
+    <div class="grid g2">
+      <div>
+        <h2>In drei Schritten eingerichtet</h2>
+        <ol style="padding-left:1.2em;margin:0">
+          <li style="margin-bottom:.7em"><b>Öffnen</b> mit deinem eigenen Claude-Konto.</li>
+          <li style="margin-bottom:.7em"><b>Verbinden</b>, was du nutzt: Kalender, Notizen, Aufgaben.</li>
+          <li><b>Zuschneiden:</b> „Über mich“ ausfüllen und das Aussehen wählen. Cadence passt sich an dich an, nicht umgekehrt.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>Verbindet sich mit</h2>
+        <p style="margin-bottom:.4em"><b>Heute</b></p>
+        <p>
+          <span class="tag">Google Kalender</span><span class="tag">Notion</span><span class="tag">Google Drive</span><span class="tag">Google Docs</span><span class="tag">Gmail (nur lesen)</span>
+        </p>
+        <p style="margin-bottom:.4em"><b>Bald</b></p>
+        <p>
+          <span class="tag soon">Outlook</span><span class="tag soon">Weitere Kalender-Apps</span>
+        </p>
+        <p class="muted" style="font-size:.95rem">Ohne Verknüpfung kennt der Bot deine Daten nicht. Du entscheidest selbst, was du verbindest.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KLICK-TOUR -->
+<section id="tour">
+  <div class="wrap">
+    <h2>Klick dich durch einen Tag</h2>
+    <p class="muted">Sechs Schritte mit erfundenen Beispieldaten. Mehr braucht es nicht, um die Idee zu verstehen.</p>
+    <div class="tour" style="margin-top:22px">
+      <div class="tabs" role="tablist" aria-label="Schritte der Tour">
+        <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="p1">1 · Tagesansicht</button>
+        <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">2 · Aufgabe anlegen</button>
+        <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1">3 · In den Tag legen</button>
+        <button class="tab" role="tab" id="t4" aria-selected="false" aria-controls="p4" tabindex="-1">4 · Den Bot fragen</button>
+        <button class="tab" role="tab" id="t5" aria-selected="false" aria-controls="p5" tabindex="-1">5 · Abendreview</button>
+        <button class="tab" role="tab" id="t6" aria-selected="false" aria-controls="p6" tabindex="-1">6 · Wochenziele</button>
+      </div>
+      <div class="stage">
+        <div id="p1" role="tabpanel" aria-labelledby="t1">
+          <p class="cap">Termine aus deinem Kalender und deine Aufgaben, zusammen auf einen Blick.</p>
+          <div class="slot"><b>09:00</b><span>Vorlesung Statistik</span></div>
+          <div class="slot task"><b>11:00</b><span>Aufgabe: Präsentation fertigstellen</span></div>
+          <div class="slot"><b>13:00</b><span>Call mit dem Team</span></div>
+          <div class="slot task"><b>15:30</b><span>Aufgabe: Mails beantworten</span></div>
+        </div>
+        <div id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+          <p class="cap">Eine Aufgabe ist in Sekunden angelegt: Titel, Dauer, Wichtigkeit.</p>
+          <div class="slot task new"><b>neu</b><span>Angebot für Kunden schreiben</span></div>
+          <div class="mini"><span class="pill">Dauer: 60 Min</span><span class="pill">Wichtigkeit: hoch</span><span class="pill">Bis: Freitag</span></div>
+        </div>
+        <div id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+          <p class="cap">Du legst die Aufgabe in eine freie Zeit. Cadence zeigt dir, wo es passt.</p>
+          <div class="slot"><b>09:00</b><span>Vorlesung Statistik</span></div>
+          <div class="slot task new"><b>11:00</b><span>Angebot für Kunden schreiben</span></div>
+          <div class="slot"><b>13:00</b><span>Call mit dem Team</span></div>
+        </div>
+        <div id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+          <p class="cap">Wenn etwas dazwischenkommt, fragst du kurz nach.</p>
+          <div class="chat">
+            <div class="bub u">Mein Call hat sich verlängert. Was verschiebe ich?</div>
+            <div class="bub b">„Mails beantworten“ auf morgen 9 Uhr. Der Rest passt noch in den Tag.</div>
+            <div class="bub u">Okay, mach das.</div>
+          </div>
+        </div>
+        <div id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+          <p class="cap">Am Abend schaust du kurz zurück. Das dauert wenige Minuten.</p>
+          <div class="slot"><span>✔ Präsentation fertig</span></div>
+          <div class="slot"><span>✔ Angebot geschrieben</span></div>
+          <div class="slot"><span>○ Mails (auf morgen verschoben)</span></div>
+          <p style="margin:16px 0 6px"><b>Wie schaust du auf morgen?</b></p>
+          <div class="fake-range"></div>
+          <div class="range"><span>Es läuft schlecht</span><span>Es läuft gut</span></div>
+        </div>
+        <div id="p6" role="tabpanel" aria-labelledby="t6" hidden>
+          <p class="cap">Wenige Ziele für Woche und Monat, damit du den großen Rahmen siehst.</p>
+          <p style="margin:0"><b>Diese Woche</b> · Angebot abschicken</p><div class="bar"><i style="width:80%"></i></div>
+          <p style="margin:0"><b>Dieser Monat</b> · Prüfungsvorbereitung</p><div class="bar"><i style="width:45%"></i></div>
+          <p style="margin:0"><b>Dieser Monat</b> · Fünf Kundengespräche</p><div class="bar"><i style="width:60%"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="alt" id="faq">
+  <div class="wrap faq">
+    <h2>Kurze Fragen</h2>
+    <details><summary>Brauche ich ein Claude-Konto?</summary><p>Ja, Cadence läuft mit deinem eigenen Claude-Konto. Welcher Tarif dafür genau nötig ist, klären wir gerade und geben es vor dem Start bekannt.</p></details>
+    <details><summary>Wer sieht meine Daten?</summary><p>Cadence nutzt die Verknüpfungen, die du in deinem eigenen Konto selbst einrichtest. Du entscheidest, was verbunden wird. Genaueres steht in der Datenschutzerklärung.</p></details>
+    <details><summary>Was kostet Cadence?</summary><p>Die Preise stehen noch nicht fest. Wer sich für den Frühzugang einträgt, erfährt es als Erste oder Erster.</p></details>
+    <details><summary>Wann kann ich starten?</summary><p>Wir laden Interessierte in kleinen Gruppen ein. Wer sich einträgt, bekommt Bescheid, sobald er an der Reihe ist.</p></details>
+    <details><summary>Ist das eine Sekretärin, die für mich entscheidet?</summary><p>Nein. Cadence macht Vorschläge und hilft beim Sortieren. Du entscheidest, was in deinen Tag kommt.</p></details>
+  </div>
+</section>
+
+<!-- ANMELDEN -->
+<section id="anmelden">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Sichere dir deinen Frühzugang</h2>
+      <p class="small" style="margin-top:0;font-size:1rem">Trag dich ein. Die vier Fragen darunter sind freiwillig, helfen uns aber zu entscheiden, was wir zuerst bauen.</p>
+      <form class="signup" id="signup-bottom" novalidate style="max-width:560px">
+        <label for="email2">E-Mail-Adresse</label>
+        <input id="email2" type="email" name="email" placeholder="du@beispiel.de" autocomplete="email" required>
+        <details class="more" open>
+          <summary>Freiwillige Angaben</summary>
+          <label for="cal">Welche Kalender-App nutzt du?</label>
+          <select id="cal" name="kalender">
+            <option value="">Bitte wählen</option>
+            <option>Google Kalender</option>
+            <option>Outlook</option>
+            <option>Apple Kalender</option>
+            <option>Etwas anderes</option>
+          </select>
+          <label for="cl">Hast du ein Claude-Konto?</label>
+          <select id="cl" name="claude_konto">
+            <option value="">Bitte wählen</option>
+            <option>Ja</option>
+            <option>Nein</option>
+          </select>
+          <label for="tool">Welches Tool nutzt du für Aufgaben und Notizen?</label>
+          <select id="tool" name="aufgaben_tool">
+            <option value="">Bitte wählen</option>
+            <option>Notion</option>
+            <option>Trello</option>
+            <option>Excel oder Google Sheets</option>
+            <option>Papier oder Notizen-App</option>
+            <option>Etwas anderes</option>
+          </select>
+          <label for="nerv">Was nervt dich am meisten an deiner Planung?</label>
+          <textarea id="nerv" name="nervt" rows="3" maxlength="500"></textarea>
+        </details>
+        <label class="check"><input type="checkbox" name="consent" required><span>Ich möchte per E-Mail zu Cadence informiert und eingeladen werden. Mehr dazu in der <a href="datenschutz.html" style="color:#ffd9c4">Datenschutzerklärung</a>. Abmeldung jederzeit möglich.</span></label>
+        <div class="hp" aria-hidden="true"><label>Nicht ausfüllen<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p style="margin-top:18px"><button class="btn" type="submit">Frühzugang sichern</button></p>
+        <p class="msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Cadence</span>
+    <span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 1) Klick-Tour */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function show(i){
+    tabs.forEach(function(t, n){
+      var on = n === i;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById('p' + (n + 1)).hidden = !on;
+    });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ show(i); });
+    t.addEventListener('keydown', function(e){
+      var k = e.key, n = null;
+      if (k === 'ArrowDown' || k === 'ArrowRight') n = (i + 1) % tabs.length;
+      if (k === 'ArrowUp' || k === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+      if (n !== null){ e.preventDefault(); show(n); tabs[n].focus(); }
+    });
+  });
+
+  /* 2) Anmeldeformulare
+     TODO vor dem Livegang: Formular bei Formspree (oder Tally) anlegen und die Adresse hier eintragen. */
+  var FORM_ENDPOINT = "https://formspree.io/f/DEINE_FORMULAR_ID";
+
+  Array.prototype.forEach.call(document.querySelectorAll('form.signup'), function(form){
+    var msg = form.querySelector('.msg');
+    var btn = form.querySelector('button[type=submit]');
+    function say(text, cls){ msg.textContent = text; msg.className = 'msg ' + (cls || ''); }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      say('');
+      var email = (form.elements.email.value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ say('Bitte gib eine gültige E-Mail-Adresse ein.', 'err'); form.elements.email.focus(); return; }
+      if (!form.elements.consent.checked){ say('Bitte stimme dem Erhalt der E-Mails zu.', 'err'); return; }
+      if (form.elements.website && form.elements.website.value){ say('Danke!', 'ok'); return; } /* Spam-Falle */
+      if (FORM_ENDPOINT.indexOf('DEINE_FORMULAR_ID') !== -1){
+        say('Die Anmeldung ist noch nicht aktiv. Bitte versuche es bald noch einmal.', 'err'); return;
+      }
+      var data = {};
+      Array.prototype.forEach.call(form.elements, function(el){
+        if (el.name && el.name !== 'website' && el.name !== 'consent' && el.value) data[el.name] = el.value;
+      });
+      data.einwilligung = 'ja';
+      btn.disabled = true;
+      fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify(data)
+      }).then(function(r){
+        if (!r.ok) throw new Error('status ' + r.status);
+        form.reset();
+        say('Danke! Du bist auf der Liste. Wir melden uns, sobald Plätze frei werden.', 'ok');
+      }).catch(function(){
+        say('Das hat leider nicht geklappt. Bitte versuche es später noch einmal.', 'err');
+      }).then(function(){ btn.disabled = false; });
+    });
+  });
+})();
+</script>
+</body>
+</html>
